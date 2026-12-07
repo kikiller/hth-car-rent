@@ -37,7 +37,7 @@
     <h1><span>HTH</span> Calc</h1>
     <span class="version" id="version">Versión: {{ version }}</span>
   </header>
-  <p class="sub">Cotizador de renta de superautos · tarifa ficticia de ${{ "{:,}".format(tarifa) }} MXN por día</p>
+  <p class="sub">Cotizador de renta de superautos · tarifa ficticia de ${{ "{:,}".format(tarifa) }} MXN por día{% if km_dia %} · incluye {{ km_dia }} km por día, excedente a ${{ recargo_km }} MXN/km{% endif %}</p>
 
   {% if errores %}
   <div class="errores" role="alert">
@@ -58,7 +58,13 @@
     <table>
       <tr><td>{{ resultado.dias }} días × ${{ "{:,}".format(resultado.tarifa_diaria) }}</td>
           <td>${{ "{:,.2f}".format(resultado.subtotal_dias) }}</td></tr>
+      {% if resultado.km_incluidos is defined %}
+      <tr><td>Kilometraje incluido ({{ resultado.dias }} × {{ km_dia }} km)</td>
+          <td>{{ "{:,.0f}".format(resultado.km_incluidos) }} km</td></tr>
+      <tr><td>Recargo por km excedido ({{ "{:,.0f}".format(resultado.km_excedidos) }} km × ${{ resultado.recargo_por_km }})</td>
+      {% else %}
       <tr><td>Recargo por kilometraje ({{ "{:,.0f}".format(resultado.km) }} km)</td>
+      {% endif %}
           <td>${{ "{:,.2f}".format(resultado.recargo_km) }}</td></tr>
       <tr class="total"><td>Total</td><td id="total">${{ "{:,.2f}".format(resultado.total) }} MXN</td></tr>
     </table>

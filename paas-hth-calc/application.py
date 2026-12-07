@@ -15,10 +15,13 @@ from flask import Flask, g, jsonify, render_template, request
 # ---------------------------------------------------------------------------
 # Versión visible. Para publicar v2 se cambia este valor y la regla de abajo.
 # ---------------------------------------------------------------------------
-APP_VERSION = "v1"
+APP_VERSION = "v2"
 
-# Reglas de negocio ficticias (v1)
+# Reglas de negocio ficticias
 TARIFA_DIARIA = 2500  # MXN por día
+# v2: cada día incluye cierto kilometraje; lo que pase se cobra aparte
+KM_INCLUIDOS_POR_DIA = 150
+RECARGO_POR_KM = 10  # MXN por km excedido
 DIAS_MIN, DIAS_MAX = 1, 30
 KM_MAX = 20000
 
@@ -84,22 +87,30 @@ def validar(dias_txt, km_txt):
 
 
 def cotizar(dias, km):
-    """Regla de negocio de v1: costo = días x tarifa diaria."""
+    """Regla de negocio de v2: días x tarifa diaria + recargo por km excedido.
+    (En v1 era solo días x tarifa diaria.)"""
     base = dias * TARIFA_DIARIA
+    km_incluidos = dias * KM_INCLUIDOS_POR_DIA
+    km_excedidos = max(0.0, km - km_incluidos)
+    recargo = round(km_excedidos * RECARGO_POR_KM, 2)
     return {
         "dias": dias,
         "km": km,
         "tarifa_diaria": TARIFA_DIARIA,
         "subtotal_dias": base,
-        "recargo_km": 0,
-        "total": base,
+        "km_incluidos": km_incluidos,
+        "km_excedidos": km_excedidos,
+        "recargo_por_km": RECARGO_POR_KM,
+        "recargo_km": recargo,
+        "total": base + recargo,
         "version": APP_VERSION,
     }
 
 
 @application.route("/", methods=["GET"])
 def inicio():
-    return render_template("index.html", version=APP_VERSION, tarifa=TARIFA_DIARIA)
+    return render_template("index.html", version=APP_VERSION, tarifa=TARIFA_DIARIA,
+                           km_dia=KM_INCLUIDOS_POR_DIA, recargo_km=RECARGO_POR_KM)
 
 
 @application.route("/cotizar", methods=["POST"])
@@ -111,6 +122,8 @@ def cotizar_form():
                 "index.html",
                 version=APP_VERSION,
                 tarifa=TARIFA_DIARIA,
+                km_dia=KM_INCLUIDOS_POR_DIA,
+                recargo_km=RECARGO_POR_KM,
                 errores=errores,
                 dias=request.form.get("dias", ""),
                 km=request.form.get("km", ""),
@@ -122,6 +135,8 @@ def cotizar_form():
         "index.html",
         version=APP_VERSION,
         tarifa=TARIFA_DIARIA,
+        km_dia=KM_INCLUIDOS_POR_DIA,
+        recargo_km=RECARGO_POR_KM,
         resultado=resultado,
         dias=dias,
         km=request.form.get("km", ""),

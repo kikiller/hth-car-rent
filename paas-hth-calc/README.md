@@ -45,7 +45,7 @@ Abre http://127.0.0.1:5000 y http://127.0.0.1:5000/health.
 | Versión | Cambio | Caso de prueba: 8 días, 1,500 km |
 |---|---|---|
 | v1 | costo = días × $2,500 | $20,000.00 |
-| v2 | *(pendiente)* recargo por kilometraje excedido | *(pendiente)* |
+| v2 | + 150 km incluidos por día; cada km excedido cuesta $10 | $20,000 + 300 km × $10 = $23,000.00 |
 
 Para restaurar v1: consola de Elastic Beanstalk → **Versiones de la aplicación** → `v1` → **Implementar**.
 
