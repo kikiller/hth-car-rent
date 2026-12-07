@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTH Calc · Cotizador de renta</title>
+  <style>
+    :root { --rojo: #c1121f; --fondo: #111; --panel: #1c1c1c; --texto: #f2f2f2; --gris: #9a9a9a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: var(--fondo); color: var(--texto); }
+    main { max-width: 520px; margin: 48px auto; padding: 0 20px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+    h1 span { color: var(--rojo); }
+    .version { font-weight: 700; background: var(--rojo); color: #fff;
+               padding: 4px 10px; border-radius: 999px; font-size: 14px; }
+    p.sub { color: var(--gris); margin: 6px 0 24px; }
+    form, .resultado, .errores { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    label { display: block; margin: 0 0 6px; font-weight: 600; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #333;
+            background: #0d0d0d; color: var(--texto); font-size: 16px; margin-bottom: 14px; }
+    button { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: var(--rojo);
+             color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .errores { border: 1px solid var(--rojo); }
+    .errores ul { margin: 0; padding-left: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 6px 0; }
+    td:last-child { text-align: right; }
+    tr.total td { border-top: 1px solid #333; font-weight: 700; font-size: 20px; padding-top: 10px; }
+    footer { color: var(--gris); font-size: 13px; text-align: center; margin-top: 24px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>HTH</span> Calc</h1>
+    <span class="version" id="version">Versión: {{ version }}</span>
+  </header>
+  <p class="sub">Cotizador de renta de superautos · tarifa ficticia de ${{ "{:,}".format(tarifa) }} MXN por día</p>
+
+  {% if errores %}
+  <div class="errores" role="alert">
+    <ul>{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/cotizar" novalidate>
+    <label for="dias">Días de renta (1 a 30)</label>
+    <input id="dias" name="dias" inputmode="numeric" value="{{ dias or '' }}" required>
+    <label for="km">Kilometraje estimado</label>
+    <input id="km" name="km" inputmode="decimal" value="{{ km or '' }}" required>
+    <button type="submit">Cotizar</button>
+  </form>
+
+  {% if resultado %}
+  <div class="resultado">
+    <table>
+      <tr><td>{{ resultado.dias }} días × ${{ "{:,}".format(resultado.tarifa_diaria) }}</td>
+          <td>${{ "{:,.2f}".format(resultado.subtotal_dias) }}</td></tr>
+      <tr><td>Recargo por kilometraje ({{ "{:,.0f}".format(resultado.km) }} km)</td>
+          <td>${{ "{:,.2f}".format(resultado.recargo_km) }}</td></tr>
+      <tr class="total"><td>Total</td><td id="total">${{ "{:,.2f}".format(resultado.total) }} MXN</td></tr>
+    </table>
+  </div>
+  {% endif %}
+
+  <footer>Datos ficticios · sin cuentas ni datos personales</footer>
+</main>
+</body>
+</html>
